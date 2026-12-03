@@ -1,0 +1,113 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<meta name="theme-color" content="#0B5A43">
+<title>Cricket Scorer</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=Figtree:wght@400;500;600&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+<symbol id="menu" viewBox="0 0 24 24"><path d="M4 7h16M4 12h16M4 17h10"/></symbol>
+<symbol id="back" viewBox="0 0 24 24"><path d="M15 6l-6 6 6 6"/></symbol>
+<symbol id="undo" viewBox="0 0 24 24"><path d="M9 14L4 9l5-5"/><path d="M4 9h10a6 6 0 0 1 0 12h-3"/></symbol>
+<symbol id="sun" viewBox="0 0 24 24"><circle cx="12" cy="12" r="4"/><path d="M12 3v2M12 19v2M3 12h2M19 12h2M5.6 5.6l1.4 1.4M17 17l1.4 1.4M5.6 18.4L7 17M17 7l1.4-1.4"/></symbol>
+<symbol id="sliders" viewBox="0 0 24 24"><path d="M4 7h9M19 7h1M4 17h1M11 17h9"/><circle cx="16" cy="7" r="2.4"/><circle cx="8" cy="17" r="2.4"/></symbol>
+<symbol id="moon" viewBox="0 0 24 24"><path d="M20 14.5A8 8 0 0 1 9.5 4 8 8 0 1 0 20 14.5z"/></symbol>
+<symbol id="play" viewBox="0 0 24 24"><circle cx="12" cy="12" r="9"/><path d="M10.2 8.6v6.8l5.6-3.4z"/></symbol>
+<symbol id="resume" viewBox="0 0 24 24"><path d="M4 12a8 8 0 1 0 2.4-5.7"/><path d="M4 4v4h4"/><path d="M12 8v4l3 2"/></symbol>
+<symbol id="cup" viewBox="0 0 24 24"><path d="M8 4h8v5a4 4 0 0 1-8 0z"/><path d="M8 6H5v1a3 3 0 0 0 3 3M16 6h3v1a3 3 0 0 1-3 3M12 13v4M8.5 20h7M10 17h4"/></symbol>
+<symbol id="team" viewBox="0 0 24 24"><circle cx="9" cy="9" r="3"/><path d="M3.5 19a5.5 5.5 0 0 1 11 0"/><path d="M18 8v6M15 11h6"/></symbol>
+<symbol id="hist" viewBox="0 0 24 24"><rect x="5" y="4" width="14" height="16" rx="2.5"/><path d="M9 9h6M9 13h6M9 17h3"/></symbol>
+<symbol id="stats" viewBox="0 0 24 24"><path d="M5 20v-9M12 20V5M19 20v-6"/></symbol>
+<symbol id="home" viewBox="0 0 24 24"><path d="M4 11l8-7 8 7v8a1 1 0 0 1-1 1h-4v-5h-6v5H5a1 1 0 0 1-1-1z"/></symbol>
+<symbol id="arrow" viewBox="0 0 24 24"><path d="M7 17L17 7M9 7h8v8"/></symbol>
+<symbol id="chev" viewBox="0 0 24 24"><path d="M9 6l6 6-6 6"/></symbol>
+<symbol id="ball" viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5"/><path d="M6.5 5.5c3 3.5 3 9.5 0 13M17.5 5.5c-3 3.5-3 9.5 0 13"/></symbol>
+<symbol id="s-wd" viewBox="0 0 32 32"><circle cx="16" cy="6.5" r="3"/><path d="M3 14h26M16 10.5V21M16 21l-4.5 8M16 21l4.5 8"/></symbol>
+<symbol id="s-nb" viewBox="0 0 32 32"><circle cx="16" cy="6.5" r="3"/><path d="M16 14h13M16 10.5V21M16 14l-5.5 7M16 21l-4.5 8M16 21l4.5 8"/></symbol>
+<symbol id="s-by" viewBox="0 0 32 32"><circle cx="16" cy="9.5" r="3"/><path d="M16 13.5V23M16 15l6-10M16 15l-5 6.5M16 23l-4.5 7M16 23l4.5 7"/></symbol>
+<symbol id="s-lb" viewBox="0 0 32 32"><circle cx="16" cy="6.5" r="3"/><path d="M16 10.5V20M16 13l-5 7M16 13l8 4M16 20v9M16 20l8-3v8"/></symbol>
+<symbol id="s-play" viewBox="0 0 32 32"><g transform="rotate(45 16 16)"><rect x="12" y="2.5" width="8" height="17" rx="3" fill="currentColor" fill-opacity=".18"/><rect x="12" y="2.5" width="8" height="17" rx="3"/><path d="M16 19.5V28" stroke-width="2.4"/><path d="M15 6.5v7" stroke-opacity=".5"/></g><circle cx="25.5" cy="24.5" r="4" fill="#F4B03F" stroke="none"/><path d="M23.7 22.6a4.4 4.4 0 0 1 0 3.8M27.3 22.6a4.4 4.4 0 0 0 0 3.8" stroke="#8A5200" stroke-width="1"/></symbol>
+<symbol id="s-resume" viewBox="0 0 32 32"><circle cx="16" cy="16" r="10.5" fill="currentColor" fill-opacity=".16" stroke="none"/><path d="M5.8 16A10.2 10.2 0 1 0 9 8.6"/><path d="M5.5 4.5v5.2h5.2"/><path d="M16 10.5V16l3.8 2.3" stroke="#E8A02A" stroke-width="2"/></symbol>
+<symbol id="s-cup" viewBox="0 0 32 32"><path d="M10 5h12v7.5a6 6 0 0 1-12 0z" fill="currentColor" fill-opacity=".18"/><path d="M10 5h12v7.5a6 6 0 0 1-12 0z"/><path d="M10 8H6.5v1.5a3.8 3.8 0 0 0 3.8 3.8M22 8h3.5v1.5a3.8 3.8 0 0 1-3.8 3.8"/><path d="M16 18.5V23"/><path d="M11 27h10M12.5 23h7" stroke="#E8A02A" stroke-width="2"/><path d="M14.2 9.5l1.8 1.6 1.8-1.6" stroke-opacity=".55"/></symbol>
+<symbol id="s-team" viewBox="0 0 32 32"><circle cx="12" cy="11" r="4.4" fill="currentColor" fill-opacity=".18"/><circle cx="12" cy="11" r="4.4"/><path d="M3.8 26.5c0-4.6 3.7-8.2 8.2-8.2s8.2 3.6 8.2 8.2z" fill="currentColor" fill-opacity=".18"/><path d="M3.8 26.5c0-4.6 3.7-8.2 8.2-8.2s8.2 3.6 8.2 8.2"/><circle cx="24.5" cy="9" r="4.8" fill="#F4B03F" stroke="none"/><path d="M24.5 6.6v4.8M22.1 9h4.8" stroke="#3A2600" stroke-width="1.7"/></symbol>
+<symbol id="s-hist" viewBox="0 0 32 32"><rect x="6" y="4.5" width="20" height="23" rx="4.2" fill="currentColor" fill-opacity=".16"/><rect x="6" y="4.5" width="20" height="23" rx="4.2"/><path d="M11 11h10M11 16h10"/><path d="M11 21.2h5" stroke="#E8A02A" stroke-width="2"/><circle cx="21.5" cy="21.2" r="1.7" fill="#F4B03F" stroke="none"/></symbol>
+<symbol id="s-stats" viewBox="0 0 32 32"><rect x="5" y="17" width="5.6" height="9.5" rx="1.8" fill="currentColor" fill-opacity=".18"/><rect x="5" y="17" width="5.6" height="9.5" rx="1.8"/><rect x="13.2" y="11" width="5.6" height="15.5" rx="1.8" fill="currentColor" fill-opacity=".18"/><rect x="13.2" y="11" width="5.6" height="15.5" rx="1.8"/><rect x="21.4" y="5" width="5.6" height="21.5" rx="1.8" fill="#F4B03F" stroke="#E8A02A"/></symbol>
+</svg>
+
+<div class="app">
+<header class="top">
+<div class="tl"><button class="ib" id="mnBtn" aria-label="Match details" style="display:none"><svg class="i"><use href="#menu"/></svg></button><button class="ib" id="lb" aria-label="Open menu" aria-expanded="false" aria-controls="drawer"><svg class="i"><use href="#menu"/></svg></button></div>
+<div class="brand" id="ttl"></div>
+<div class="tr"><button class="ib" id="themeBtn" aria-label="Switch light or dark theme"><svg class="i sun"><use href="#sun"/></svg><svg class="i moon"><use href="#moon"/></svg></button><button class="ib" id="setBtn" aria-label="Settings"><svg class="i"><use href="#sliders"/></svg></button></div>
+</header>
+
+<section class="v on" id="v-home">
+<button class="start" data-go="Start Match"><div class="ico"><svg class="i2"><use href="#s-play"/></svg></div><div class="tx"><b>Start Match</b><span>Set up and score a new game</span></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></button>
+<main class="grid">
+<button class="tile" style="--i:1" data-go="Resume Match"><div class="row"><div class="ico"><svg class="i2"><use href="#s-resume"/></svg></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div><b>Resume Match</b><span class="s">Continue scoring</span></div></button>
+<button class="tile" style="--i:2" data-go="Tournaments"><div class="row"><div class="ico"><svg class="i2"><use href="#s-cup"/></svg></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div><b>Tournaments</b><span class="s">Leagues and cups</span></div></button>
+<button class="tile" style="--i:3" data-go="Add Team"><div class="row"><div class="ico"><svg class="i2"><use href="#s-team"/></svg></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div><b>Add Team</b><span class="s">Squads and captains</span></div></button>
+<button class="tile" style="--i:4" data-go="Match History"><div class="row"><div class="ico"><svg class="i2"><use href="#s-hist"/></svg></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div><b>Scorebook</b><span class="s">Finished matches</span></div></button>
+<button class="tile w" style="--i:5" data-go="Player Stats"><div class="top"><div class="ico"><svg class="i2"><use href="#s-stats"/></svg></div><div class="tx"><b>Player Stats</b><span class="s">Runs, wickets and records</span></div><div class="go"><svg class="i"><use href="#arrow"/></svg></div></div><div class="sts"><div><small>Runs</small><b id="hr">0</b></div><div><small>Wickets</small><b id="hw">0</b></div><div><small>Matches</small><b id="hm">0</b></div></div></button>
+</main>
+
+</section>
+
+<section class="v f" id="v-set"><button class="btn g" data-go="Backup">Backup data</button><p class="sub" style="margin:6px 4px 14px">Saves all matches, teams and grounds to a file on this phone.</p><button class="btn g" data-go="Restore">Restore data</button><p class="sub" style="margin:6px 4px">Merges a backup file back into the app.</p><button class="btn g" data-go="PDF">Download PDF · all matches</button><p class="sub" style="margin:6px 4px">Opens the print dialog. Choose Save as PDF.</p><button class="sw" id="sw" hidden aria-hidden="true"></button></section>
+<section class="v f" id="v-setup">
+<label class="fl" for="ta">Team A</label><input class="in" id="ta" data-ac="dl-t" maxlength="200" placeholder="Enter team name" autocomplete="off">
+<label class="fl" for="tb">Team B</label><input class="in" id="tb" data-ac="dl-t" maxlength="200" placeholder="Enter team name" autocomplete="off">
+<div class="fl">Toss won by</div><div class="seg" id="tw"><button data-v="0">Team A</button><button data-v="1">Team B</button></div>
+<div class="fl">Elected to</div><div class="seg" id="el"><button data-v="bat">Bat</button><button data-v="bowl">Bowl</button></div>
+<label class="fl" for="gr">Ground</label><input class="in" id="gr" data-ac="dl-g" maxlength="200" placeholder="Enter ground name" autocomplete="off">
+<label class="fl" for="ov">Overs (1 to 50)</label><input class="in" id="ov" type="number" inputmode="numeric" min="1" max="50" placeholder="Number of overs">
+<div class="swr"><div><b>Bowler over limit</b><div class="sub">Limit overs per bowler</div></div><label class="tg"><input type="checkbox" id="bls" checked aria-label="Bowler over limit"><i></i></label></div><div id="blw"><label class="fl" for="blv">Max overs per bowler (auto: total overs ÷ 5)</label><input class="in" id="blv" type="number" inputmode="numeric" min="1" placeholder="Overs per bowler"></div>
+<div class="note" id="dt" style="margin-top:14px"></div>
+<div class="er" id="er1"></div>
+<button class="btn" id="go1" style="margin-top:6px">Next</button>
+</section>
+
+<section class="v f" id="v-open">
+<div class="note" id="ob"></div>
+<label class="fl" for="o1">Striker</label><input class="in" id="o1" data-ac="dl-bat" maxlength="200" placeholder="Batsman name" autocomplete="off">
+<label class="fl" for="o2">Non-striker</label><input class="in" id="o2" data-ac="dl-bat" maxlength="200" placeholder="Batsman name" autocomplete="off">
+<label class="fl" for="o3">Opening bowler</label><input class="in" id="o3" data-ac="dl-bow" maxlength="200" placeholder="Bowler name" autocomplete="off">
+<div class="er" id="er2"></div>
+<button class="btn" id="go2" style="margin-top:6px">Start scoring</button>
+</section>
+
+<section class="v f" id="v-score"></section>
+<section class="v f" id="v-brk"></section>
+<section class="v f" id="v-res"></section>
+<section class="v f" id="v-lst"></section>
+<section class="v f" id="v-teams"></section>
+<section class="v f" id="v-team"></section>
+<section class="v f" id="v-trn"></section>
+<section class="v f" id="v-trd"></section>
+<section class="v f" id="v-his"></section>
+<section class="v f" id="v-hid"></section>
+<section class="v f" id="v-stt"></section>
+<nav class="nav" aria-label="Main">
+<button class="on" data-go="Home" aria-current="page"><svg class="i"><use href="#home"/></svg>Home</button>
+<button data-go="Match History"><svg class="i"><use href="#hist"/></svg>Scorebook</button>
+<button data-go="Player Stats"><svg class="i"><use href="#stats"/></svg>Stats</button>
+</nav>
+
+</div>
+
+
+<input type="file" id="rf" accept=".json,application/json" hidden><datalist id="dl-t"></datalist><datalist id="dl-g"></datalist><datalist id="dl-bat"></datalist><datalist id="dl-bow"></datalist>
+<div class="md" id="md"><div class="sheet" id="sh"></div></div>
+<div class="ac" id="ac"></div>
+<div class="toast" id="toast" role="status" aria-live="polite"></div>
+
+<div class="dscrim" id="dsc"></div><aside class="ddr" id="ddr" aria-hidden="true" aria-label="Match details"><div class="dp"></div><div class="dq"></div></aside>
+<div id="pr"></div>
+<script src="script.js"></script>
+</body>
+</html>

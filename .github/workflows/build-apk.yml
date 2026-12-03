@@ -13,13 +13,9 @@ jobs:
           cp Index.html android/app/src/main/assets/www/index.html 2>/dev/null || cp index.html android/app/src/main/assets/www/index.html
           cp -r *.css *.js *.json *.png *.jpg *.svg *.ico android/app/src/main/assets/www/ 2>/dev/null || true
           printf "include ':app'\n" > android/settings.gradle
-          printf "buildscript{repositories{google();mavenCentral()}dependencies{classpath 'com.android.tools.build:gradle:8.2.2'}}\nallprojects{repositories{google();mavenCentral()}}\n" > android/build.gradle
-          printf "apply plugin:'com.android.application'\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 1\nversionName '1.0'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
+          printf "allprojects{repositories{google();mavenCentral()}}\n" > android/build.gradle
+          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 1\nversionName '1.0'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
           printf "<manifest xmlns:android='http://schemas.android.com/apk/res/android'><uses-permission android:name='android.permission.INTERNET'/><application android:label='Fine Leg' android:theme='@style/Theme.AppCompat.Light.NoActionBar'><activity android:name='.MainActivity' android:exported='true'><intent-filter><action android:name='android.intent.action.MAIN'/><category android:name='android.intent.category.LAUNCHER'/></intent-filter></activity></application></manifest>" > android/app/src/main/AndroidManifest.xml
           printf "package com.fineleg.app;\nimport android.os.Bundle;\nimport android.webkit.*;\nimport androidx.appcompat.app.AppCompatActivity;\npublic class MainActivity extends AppCompatActivity{protected void onCreate(Bundle s){super.onCreate(s);WebView w=new WebView(this);setContentView(w);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebViewClient(new WebViewClient());w.loadUrl(\"file:///android_asset/www/index.html\");}}\n" > android/app/src/main/java/com/fineleg/app/MainActivity.java
           cd android
-          wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip
-          unzip -q gradle-8.2-bin.zip
-          ./gradle-8.2/bin/gradle assembleDebug
-      - uses: actions/upload-artifact@v4
-        with: {name: Fine-Leg-APK, path: android/app/build/outputs/apk/debug/app-debug.apk}
+          wget -q https://services.gradle.org/distributions/gradle-8

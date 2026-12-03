@@ -9,8 +9,30 @@ from xml.sax.saxutils import escape
 from PIL import Image
 
 ROOT = Path(__file__).resolve().parent.parent
-WWW = ROOT / "www"
 OUT = ROOT / "android-app"
+SKIP = {".git", ".github", "android-app", "scripts", "node_modules"}
+
+
+def find_web_root():
+    for name in ("www", "WWW", "Www", "public", "docs", "web", "app"):
+        if (ROOT / name / "index.html").exists():
+            return ROOT / name
+    if (ROOT / "index.html").exists():
+        return ROOT
+    for p in sorted(ROOT.rglob("index.html")):
+        if not (set(p.relative_to(ROOT).parts) & SKIP):
+            return p.parent
+    return None
+
+
+WWW = find_web_root()
+if WWW is None:
+    print("Repo files found:")
+    for p in sorted(ROOT.rglob("*")):
+        if not (set(p.relative_to(ROOT).parts) & SKIP):
+            print("  ", p.relative_to(ROOT))
+    sys.exit("ERROR: no index.html found anywhere in the repo. Commit your www/ folder.")
+print("Using web root:", WWW)
 PKG = "com.myapp.pwa"
 PKG_DIR = PKG.replace(".", "/")
 
@@ -23,13 +45,19 @@ except Exception as e:
     print("manifest.json not read, using default name:", e)
 
 # ---------- icon ----------
-icon_path = WWW / "icon-512.png"
-if not icon_path.exists():
-    icon_path = ROOT / "icon-512.png"
-if not icon_path.exists():
-    sys.exit("ERROR: icon-512.png not found in www/ or repo root")
-if not (WWW / "index.html").exists():
-    sys.exit("ERROR: www/index.html not found")
+icon_path = None
+for c in (WWW / "icon-512.png", ROOT / "icon-512.png"):
+    if c.exists():
+        icon_path = c
+        break
+if icon_path is None:
+    for p in sorted(ROOT.rglob("icon-512.png")):
+        if not (set(p.relative_to(ROOT).parts) & SKIP):
+            icon_path = p
+            break
+if icon_path is None:
+    sys.exit("ERROR: icon-512.png not found anywhere in the repo")
+print("Using icon:", icon_path)
 
 if OUT.exists():
     shutil.rmtree(OUT)
@@ -362,7 +390,10 @@ class MainActivity : AppCompatActivity() {
 w(f"app/src/main/java/{PKG_DIR}/MainActivity.kt", kotlin)
 
 # ---------- copy web app into assets ----------
-shutil.copytree(WWW, OUT / "app/src/main/assets/www")
+shutil.copytree(
+    WWW,
+    OUT / "app/src/main/assets/www",
+    ignore=shutil.ignore_patterns(".git", ".github", "android-app", "scripts", "node_modules", "README*"),
+)
 
 print("Android project generated in", OUT)
-

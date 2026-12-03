@@ -1,185 +1,38 @@
-
-name: Build Fine Leg APK
-
-on:
-  push:
-  workflow_dispatch:
-
+name: Build APK
+on: [push, workflow_dispatch]
 jobs:
   build:
     runs-on: ubuntu-latest
-
     steps:
-      - name: Checkout
-        uses: actions/checkout@v4
-
-      - name: Setup Java
-        uses: actions/setup-java@v4
-        with:
-          distribution: temurin
-          java-version: '17'
-
-      - name: Setup Gradle
-        uses: gradle/actions/setup-gradle@v4
-        with:
-          gradle-version: '8.2'
-
-      - name: Prepare Website
-        shell: bash
-        run: |
-          mkdir -p android/app/src/main/assets/www
-          mkdir -p android/app/src/main/java/com/fineleg/app
-
-          if [ -f Index.html ]; then
-            cp Index.html android/app/src/main/assets/www/index.html
-          elif [ -f index.html ]; then
-            cp index.html android/app/src/main/assets/www/index.html
-          else
-            echo "ERROR: Website index.html not found!"
-            exit 1
-          fi
-
-          for file in *.css *.js *.json *.png *.jpg *.jpeg *.svg *.ico *.webp; do
-            if [ -f "$file" ]; then
-              cp "$file" android/app/src/main/assets/www/
-            fi
-          done
-
-          for dir in css js images img assets fonts; do
-            if [ -d "$dir" ]; then
-              cp -r "$dir" android/app/src/main/assets/www/
-            fi
-          done
-
-      - name: Configure Android
-        shell: bash
-        run: |
-          cat > android/settings.gradle <<'EOF'
-          pluginManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-                  gradlePluginPortal()
-              }
-          }
-
-          dependencyResolutionManagement {
-              repositories {
-                  google()
-                  mavenCentral()
-              }
-          }
-
-          rootProject.name = 'FineLeg'
-          include ':app'
-          EOF
-
-          cat > android/build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application' version '8.2.2' apply false
-          }
-          EOF
-
-          cat > android/gradle.properties <<'EOF'
-          android.useAndroidX=true
-          android.enableJetifier=true
-          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
-          EOF
-
-          cat > android/app/build.gradle <<'EOF'
-          plugins {
-              id 'com.android.application'
-          }
-
-          android {
-              namespace 'com.fineleg.app'
-              compileSdk 34
-
-              defaultConfig {
-                  applicationId 'com.fineleg.app'
-                  minSdk 24
-                  targetSdk 34
-                  versionCode 1
-                  versionName '1.0'
-              }
-
-              compileOptions {
-                  sourceCompatibility JavaVersion.VERSION_17
-                  targetCompatibility JavaVersion.VERSION_17
-              }
-          }
-          EOF
-
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-
-              <uses-permission android:name="android.permission.INTERNET"/>
-
-              <application
-                  android:label="Fine Leg"
-                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
-                  android:usesCleartextTraffic="true">
-
-                  <activity
-                      android:name=".MainActivity"
-                      android:exported="true">
-
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN"/>
-                          <category android:name="android.intent.category.LAUNCHER"/>
-                      </intent-filter>
-
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > android/app/src/main/java/com/fineleg/app/MainActivity.java <<'EOF'
-          package com.fineleg.app;
-
-          import android.app.Activity;
-          import android.os.Bundle;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-
-          public class MainActivity extends Activity {
-
-              @Override
-              protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-
-                  WebView webView = new WebView(this);
-                  setContentView(webView);
-
-                  webView.getSettings().setJavaScriptEnabled(true);
-                  webView.getSettings().setDomStorageEnabled(true);
-                  webView.setWebViewClient(new WebViewClient());
-
-                  webView.loadUrl("file:///android_asset/www/index.html");
-              }
-
-              @Override
-              public void onBackPressed() {
-                  WebView webView = (WebView) ((android.view.ViewGroup)
-                      findViewById(android.R.id.content)).getChildAt(0);
-
-                  if (webView != null && webView.canGoBack()) {
-                      webView.goBack();
-                  } else {
-                      super.onBackPressed();
-                  }
-              }
-          }
-          EOF
-
+      - uses: actions/checkout@v4
+      - uses: actions/setup-java@v4
+        with: {java-version: '17', distribution: 'temurin'}
       - name: Build APK
         run: |
+          mkdir -p android/app/src/main/assets/www android/app/src/main/java/com/fineleg/app android/app/src/main/res/values android/app/src/main/res/drawable android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
+          cp Index.html android/app/src/main/assets/www/index.html 2>/dev/null || cp index.html android/app/src/main/assets/www/index.html
+          cp -r *.css *.js *.json *.png *.jpg *.svg *.ico android/app/src/main/assets/www/ 2>/dev/null || true
+          python3 -c "
+          from PIL import Image
+          import os
+          src='icon.png' if os.path.exists('icon.png') else 'logo.png' if os.path.exists('logo.png') else None
+          print('Icon found:', src)
+          if src:
+              im=Image.open(src).convert('RGBA')
+              for name,size in [('mipmap-mdpi',48),('mipmap-hdpi',72),('mipmap-xhdpi',96),('mipmap-xxhdpi',144),('mipmap-xxxhdpi',192)]:
+                  im.resize((size,size)).save(f'android/app/src/main/res/{name}/ic_launcher.png')
+              im.resize((512,512)).save('android/app/src/main/res/drawable/splash_logo.png')
+          "
+          printf "include ':app'\n" > android/settings.gradle
+          printf "allprojects{repositories{google();mavenCentral()}}\n" > android/build.gradle
+          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 3\nversionName '1.2'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
+          printf "<resources><style name='Theme.App' parent='Theme.AppCompat.Light.NoActionBar'><item name='android:windowBackground'>@drawable/splash_bg</item><item name='android:statusBarColor'>#06281A</item><item name='android:navigationBarColor'>#06281A</item><item name='android:windowLightStatusBar'>false</item><item name='android:windowFullscreen'>false</item></style></resources>" > android/app/src/main/res/values/themes.xml
+          printf "<layer-list xmlns:android='http://schemas.android.com/apk/res/android'><item android:drawable='@android:color/white'/><item><bitmap android:src='@drawable/splash_logo' android:gravity='center'/></item></layer-list>" > android/app/src/main/res/drawable/splash_bg.xml
+          printf "<manifest xmlns:android='http://schemas.android.com/apk/res/android'><uses-permission android:name='android.permission.INTERNET'/><application android:label='Fine Leg' android:icon='@mipmap/ic_launcher' android:roundIcon='@mipmap/ic_launcher' android:theme='@style/Theme.App'><activity android:name='.MainActivity' android:exported='true'><intent-filter><action android:name='android.intent.action.MAIN'/><category android:name='android.intent.category.LAUNCHER'/></intent-filter></activity></application></manifest>" > android/app/src/main/AndroidManifest.xml
+          printf "package com.fineleg.app;\nimport android.os.Bundle;\nimport android.view.WindowManager;\nimport android.webkit.*;\nimport androidx.appcompat.app.AppCompatActivity;\nimport androidx.core.view.WindowCompat;\npublic class MainActivity extends AppCompatActivity{protected void onCreate(Bundle s){super.onCreate(s);WindowCompat.setDecorFitsSystemWindows(getWindow(),false);getWindow().setStatusBarColor(0xFF06281A);getWindow().setNavigationBarColor(0xFF06281A);WebView w=new WebView(this);setContentView(w);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebViewClient(new WebViewClient());w.loadUrl(\"file:///android_asset/www/index.html\");}}\n" > android/app/src/main/java/com/fineleg/app/MainActivity.java
           cd android
-          gradle --no-daemon --stacktrace assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Fine-Leg-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
-          if-no-files-found: error
+          wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip
+          unzip -q gradle-8.2-bin.zip
+          ./gradle-8.2/bin/gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: Fine-Leg-APK, path: android/app/build/outputs/apk/debug/app-debug.apk}

@@ -9,21 +9,98 @@ jobs:
     runs-on: ubuntu-latest
     steps:
       - uses: actions/checkout@v4
+
       - name: Set up JDK 17
         uses: actions/setup-java@v4
         with:
           java-version: '17'
           distribution: 'temurin'
-      - name: Build APK with Capacitor
+
+      - name: Set up Android SDK
+        uses: android-actions/setup-android@v3
+
+      - name: Build Professional APK
         run: |
-          npm install
-          npm install @capacitor/core @capacitor/cli
-          npx cap init "Fine Leg" com.fineleg.app --web-dir=.
-          npx cap add android
-          npx cap sync
+          mkdir -p android/app/src/main/assets/www
+          cp -r index.html android/app/src/main/assets/www/ 2>/dev/null || true
+          cp -r *.css android/app/src/main/assets/www/ 2>/dev/null || true
+          cp -r *.js android/app/src/main/assets/www/ 2>/dev/null || true
+          cp -r *.png *.jpg *.svg android/app/src/main/assets/www/ 2>/dev/null || true
+          
+          mkdir -p android/app/src/main/java/com/fineleg/app
+          mkdir -p android/gradle/wrapper
+
+          cat > android/settings.gradle <<'EOF'
+          include ':app'
+          EOF
+
+          cat > android/build.gradle <<'EOF'
+          buildscript {
+              repositories { google(); mavenCentral() }
+              dependencies { classpath 'com.android.tools.build:gradle:8.2.2' }
+          }
+          allprojects { repositories { google(); mavenCentral() } }
+          EOF
+
+          cat > android/app/build.gradle <<'EOF'
+          apply plugin: 'com.android.application'
+          android {
+              namespace 'com.fineleg.app'
+              compileSdk 34
+              defaultConfig {
+                  applicationId "com.fineleg.app"
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName "1.0"
+              }
+              buildTypes { release { minifyEnabled false } }
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
+          EOF
+
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET" />
+              <application android:allowBackup="true" android:label="Fine Leg" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  <activity android:name=".MainActivity" android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN" />
+                          <category android:name="android.intent.category.LAUNCHER" />
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > android/app/src/main/java/com/fineleg/app/MainActivity.java <<'EOF'
+          package com.fineleg.app;
+          import android.os.Bundle;
+          import android.webkit.WebSettings;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity {
+              @Override protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+                  WebView wv = new WebView(this);
+                  setContentView(wv);
+                  WebSettings s = wv.getSettings();
+                  s.setJavaScriptEnabled(true);
+                  s.setDomStorageEnabled(true);
+                  wv.setWebViewClient(new WebViewClient());
+                  wv.loadUrl("file:///android_asset/www/index.html");
+              }
+              @Override public void onBackPressed() { super.onBackPressed(); }
+          }
+          EOF
+
           cd android
-          chmod +x gradlew
+          echo "distributionUrl=https\://services.gradle.org/distributions/gradle-8.2-bin.zip" > gradle/wrapper/gradle-wrapper.properties
+          chmod +x gradlew 2>/dev/null || gradle wrapper --gradle-version 8.2 || true
           ./gradlew assembleDebug
+
       - name: Upload APK
         uses: actions/upload-artifact@v4
         with:

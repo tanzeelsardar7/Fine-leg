@@ -110,5 +110,10 @@
 <div class="dscrim" id="dsc"></div><aside class="ddr" id="ddr" aria-hidden="true" aria-label="Match details"><div class="dp"></div><div class="dq"></div></aside>
 <div id="pr"></div>
 <script src="script.js"></script>
+<script>
+if ('serviceWorker' in navigator) {
+  navigator.serviceWorker.register('./sw.js');
+}
+</script>
 </body>
 </html>

@@ -1,21 +1,155 @@
+
 name: Build APK
-on: [push, workflow_dispatch]
+
+on:
+  push:
+  workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
+
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
-        with: {java-version: '17', distribution: 'temurin'}
+      - name: Checkout Repository
+        uses: actions/checkout@v4
+
+      - name: Setup Java
+        uses: actions/setup-java@v4
+        with:
+          distribution: temurin
+          java-version: '17'
+
+      - name: Setup Gradle
+        uses: gradle/actions/setup-gradle@v4
+        with:
+          gradle-version: '8.2'
+
+      - name: Prepare Android Project
+        run: |
+          mkdir -p android/app/src/main/assets/www
+          mkdir -p android/app/src/main/java/com/fineleg/app
+
+          if [ -f Index.html ]; then
+            cp Index.html android/app/src/main/assets/www/index.html
+          elif [ -f index.html ]; then
+            cp index.html android/app/src/main/assets/www/index.html
+          else
+            echo "ERROR: index.html not found in repository root"
+            exit 1
+          fi
+
+          for file in *.css *.js *.json *.png *.jpg *.jpeg *.svg *.ico; do
+            if [ -f "$file" ]; then
+              cp "$file" android/app/src/main/assets/www/
+            fi
+          done
+
+      - name: Create Gradle Configuration
+        run: |
+          cat > android/settings.gradle <<'EOF'
+          pluginManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+                  gradlePluginPortal()
+              }
+          }
+
+          dependencyResolutionManagement {
+              repositories {
+                  google()
+                  mavenCentral()
+              }
+          }
+
+          rootProject.name = 'FineLeg'
+          include ':app'
+          EOF
+
+          cat > android/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application' version '8.2.2' apply false
+          }
+          EOF
+
+          cat > android/app/build.gradle <<'EOF'
+          plugins {
+              id 'com.android.application'
+          }
+
+          android {
+              namespace 'com.fineleg.app'
+              compileSdk 34
+
+              defaultConfig {
+                  applicationId 'com.fineleg.app'
+                  minSdk 24
+                  targetSdk 34
+                  versionCode 1
+                  versionName '1.0'
+              }
+
+              compileOptions {
+                  sourceCompatibility JavaVersion.VERSION_17
+                  targetCompatibility JavaVersion.VERSION_17
+              }
+          }
+
+          dependencies {
+              implementation 'androidx.appcompat:appcompat:1.6.1'
+          }
+          EOF
+
+          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+              <uses-permission android:name="android.permission.INTERNET"/>
+              <application
+                  android:label="Fine Leg"
+                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  <activity
+                      android:name=".MainActivity"
+                      android:exported="true">
+                      <intent-filter>
+                          <action android:name="android.intent.action.MAIN"/>
+                          <category android:name="android.intent.category.LAUNCHER"/>
+                      </intent-filter>
+                  </activity>
+              </application>
+          </manifest>
+          EOF
+
+          cat > android/app/src/main/java/com/fineleg/app/MainActivity.java <<'EOF'
+          package com.fineleg.app;
+
+          import android.os.Bundle;
+          import android.webkit.WebView;
+          import android.webkit.WebViewClient;
+          import androidx.appcompat.app.AppCompatActivity;
+
+          public class MainActivity extends AppCompatActivity {
+              @Override
+              protected void onCreate(Bundle savedInstanceState) {
+                  super.onCreate(savedInstanceState);
+
+                  WebView webView = new WebView(this);
+                  setContentView(webView);
+
+                  webView.getSettings().setJavaScriptEnabled(true);
+                  webView.getSettings().setDomStorageEnabled(true);
+                  webView.setWebViewClient(new WebViewClient());
+
+                  webView.loadUrl("file:///android_asset/www/index.html");
+              }
+          }
+          EOF
+
       - name: Build APK
         run: |
-          mkdir -p android/app/src/main/assets/www android/app/src/main/java/com/fineleg/app
-          cp Index.html android/app/src/main/assets/www/index.html 2>/dev/null || cp index.html android/app/src/main/assets/www/index.html
-          cp -r *.css *.js *.json *.png *.jpg *.svg *.ico android/app/src/main/assets/www/ 2>/dev/null || true
-          printf "include ':app'\n" > android/settings.gradle
-          printf "allprojects{repositories{google();mavenCentral()}}\n" > android/build.gradle
-          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 1\nversionName '1.0'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
-          printf "<manifest xmlns:android='http://schemas.android.com/apk/res/android'><uses-permission android:name='android.permission.INTERNET'/><application android:label='Fine Leg' android:theme='@style/Theme.AppCompat.Light.NoActionBar'><activity android:name='.MainActivity' android:exported='true'><intent-filter><action android:name='android.intent.action.MAIN'/><category android:name='android.intent.category.LAUNCHER'/></intent-filter></activity></application></manifest>" > android/app/src/main/AndroidManifest.xml
-          printf "package com.fineleg.app;\nimport android.os.Bundle;\nimport android.webkit.*;\nimport androidx.appcompat.app.AppCompatActivity;\npublic class MainActivity extends AppCompatActivity{protected void onCreate(Bundle s){super.onCreate(s);WebView w=new WebView(this);setContentView(w);w.getSettings().setJavaScriptEnabled(true);w.getSettings().setDomStorageEnabled(true);w.setWebViewClient(new WebViewClient());w.loadUrl(\"file:///android_asset/www/index.html\");}}\n" > android/app/src/main/java/com/fineleg/app/MainActivity.java
           cd android
-          wget -q https://services.gradle.org/distributions/gradle-8
+          gradle --no-daemon --stacktrace assembleDebug
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
+        with:
+          name: Fine-Leg-APK
+          path: android/app/build/outputs/apk/debug/app-debug.apk

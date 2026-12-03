@@ -12,6 +12,7 @@ jobs:
           mkdir -p android/app/src/main/assets/www android/app/src/main/java/com/fineleg/app android/app/src/main/res/values android/app/src/main/res/drawable android/app/src/main/res/mipmap-mdpi android/app/src/main/res/mipmap-hdpi android/app/src/main/res/mipmap-xhdpi android/app/src/main/res/mipmap-xxhdpi android/app/src/main/res/mipmap-xxxhdpi
           cp Index.html android/app/src/main/assets/www/index.html 2>/dev/null || cp index.html android/app/src/main/assets/www/index.html
           cp -r *.css *.js *.json *.png *.jpg *.svg *.ico android/app/src/main/assets/www/ 2>/dev/null || true
+          pip install -q Pillow
           python3 -c "
           from PIL import Image
           import os

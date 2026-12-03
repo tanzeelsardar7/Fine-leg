@@ -28,10 +28,61 @@ jobs:
                   im.resize((size,size)).save(f'android/app/src/main/res/{name}/ic_launcher.png')
               im.resize((512,512)).save('android/app/src/main/res/drawable/splash_logo.png')
           "
-          printf "pluginManagement{repositories{gradlePluginPortal();google();mavenCentral()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)\nrepositories{google();mavenCentral()}}\ninclude ':app'\n" > android/settings.gradle
-          printf "android.useAndroidX=true\nandroid.enableJetifier=true\n" > android/gradle.properties
-          printf "// root\n" > android/build.gradle
-          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 6\nversionName '1.5'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
-          printf "<resources><style name='Theme.App' parent='Theme.AppCompat.Light.NoActionBar'><item name='android:windowBackground'>@drawable/splash_bg</item><item name='android:windowFullscreen'>true</item><item name='android:windowNoTitle'>true</item><item name='android:windowActionBar'>false</item></style></resources>" > android/app/src/main/res/values/themes.xml
-          printf "<layer-list xmlns:android='http://schemas.android.com/apk/res/android'><item android:drawable='@android:color/white'/><item><bitmap android:src='@drawable/splash_logo' android:gravity='center'/></item></layer-list>" > android/app/src/main/res/drawable/splash_bg.xml
-          printf "
+          cat > android/settings.gradle << 'EOF'
+          pluginManagement { repositories { gradlePluginPortal(); google(); mavenCentral() } }
+          dependencyResolutionManagement { repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS); repositories { google(); mavenCentral() } }
+          include ':app'
+          EOF
+          cat > android/build.gradle << 'EOF'
+          // root
+          EOF
+          cat > android/gradle.properties << 'EOF'
+          android.useAndroidX=true
+          android.enableJetifier=true
+          EOF
+          cat > android/app/build.gradle << 'EOF'
+          plugins { id 'com.android.application' version '8.2.2' }
+          android {
+            namespace 'com.fineleg.app'
+            compileSdk 34
+            defaultConfig { applicationId 'com.fineleg.app'; minSdk 24; targetSdk 34; versionCode 6; versionName '1.5' }
+            compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
+          }
+          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
+          EOF
+          cat > android/app/src/main/res/values/themes.xml << 'EOF'
+          <resources><style name="Theme.App" parent="Theme.AppCompat.Light.NoActionBar"><item name="android:windowBackground">@drawable/splash_bg</item><item name="android:windowFullscreen">true</item><item name="android:windowNoTitle">true</item><item name="android:windowActionBar">false</item></style></resources>
+          EOF
+          cat > android/app/src/main/res/drawable/splash_bg.xml << 'EOF'
+          <layer-list xmlns:android="http://schemas.android.com/apk/res/android"><item android:drawable="@android:color/white"/><item><bitmap android:src="@drawable/splash_logo" android:gravity="center"/></item></layer-list>
+          EOF
+          cat > android/app/src/main/AndroidManifest.xml << 'EOF'
+          <manifest xmlns:android="http://schemas.android.com/apk/res/android"><uses-permission android:name="android.permission.INTERNET"/><application android:label="Fine Leg" android:icon="@mipmap/ic_launcher" android:roundIcon="@mipmap/ic_launcher" android:theme="@style/Theme.App"><activity android:name=".MainActivity" android:exported="true"><intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter></activity></application></manifest>
+          EOF
+          cat > android/app/src/main/java/com/fineleg/app/MainActivity.java << 'EOF'
+          package com.fineleg.app;
+          import android.os.Bundle;
+          import android.view.View;
+          import android.view.WindowManager;
+          import android.webkit.*;
+          import androidx.appcompat.app.AppCompatActivity;
+          public class MainActivity extends AppCompatActivity {
+            protected void onCreate(Bundle s) {
+              super.onCreate(s);
+              getWindow().setFlags(WindowManager.LayoutParams.FLAG_FULLSCREEN, WindowManager.LayoutParams.FLAG_FULLSCREEN);
+              getWindow().getDecorView().setSystemUiVisibility(View.SYSTEM_UI_FLAG_IMMERSIVE_STICKY | View.SYSTEM_UI_FLAG_FULLSCREEN | View.SYSTEM_UI_FLAG_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_FULLSCREEN | View.SYSTEM_UI_FLAG_LAYOUT_HIDE_NAVIGATION | View.SYSTEM_UI_FLAG_LAYOUT_STABLE);
+              WebView w = new WebView(this);
+              setContentView(w);
+              w.getSettings().setJavaScriptEnabled(true);
+              w.getSettings().setDomStorageEnabled(true);
+              w.setWebViewClient(new WebViewClient());
+              w.loadUrl("file:///android_asset/www/index.html");
+            }
+          }
+          EOF
+          cd android
+          wget -q https://services.gradle.org/distributions/gradle-8.2-bin.zip
+          unzip -q gradle-8.2-bin.zip
+          ./gradle-8.2/bin/gradle assembleDebug
+      - uses: actions/upload-artifact@v4
+        with: {name: Fine-Leg-APK, path: android/app/build/outputs/apk/debug/app-debug.apk}

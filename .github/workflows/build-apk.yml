@@ -18,7 +18,6 @@ jobs:
           import os
           src=None
           for n in ['icon.png','icon-512.png','icon-192.png','logo.png']:
-              print(n, os.path.exists(n))
               if os.path.exists(n):
                   src=n
                   break
@@ -29,9 +28,9 @@ jobs:
                   im.resize((size,size)).save(f'android/app/src/main/res/{name}/ic_launcher.png')
               im.resize((512,512)).save('android/app/src/main/res/drawable/splash_logo.png')
           "
-          printf "pluginManagement{repositories{gradlePluginPortal();google();mavenCentral()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.FAIL_ON_PROJECT_REPOS)\nrepositories{google();mavenCentral()}}\ninclude ':app'\n" > android/settings.gradle
-          printf "allprojects{repositories{google();mavenCentral()}}\n" > android/build.gradle
-          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 4\nversionName '1.3'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
+          printf "pluginManagement{repositories{gradlePluginPortal();google();mavenCentral()}}\ndependencyResolutionManagement{repositoriesMode.set(RepositoriesMode.PREFER_SETTINGS)\nrepositories{google();mavenCentral()}}\ninclude ':app'\n" > android/settings.gradle
+          printf "// root\n" > android/build.gradle
+          printf "plugins{id 'com.android.application' version '8.2.2'}\nandroid{namespace 'com.fineleg.app'\ncompileSdk 34\ndefaultConfig{applicationId 'com.fineleg.app'\nminSdk 24\ntargetSdk 34\nversionCode 5\nversionName '1.4'}\ncompileOptions{sourceCompatibility JavaVersion.VERSION_17\ntargetCompatibility JavaVersion.VERSION_17}}\ndependencies{implementation 'androidx.appcompat:appcompat:1.6.1'}\n" > android/app/build.gradle
           printf "<resources><style name='Theme.App' parent='Theme.AppCompat.Light.NoActionBar'><item name='android:windowBackground'>@drawable/splash_bg</item><item name='android:statusBarColor'>#06281A</item><item name='android:navigationBarColor'>#06281A</item><item name='android:windowLightStatusBar'>false</item></style></resources>" > android/app/src/main/res/values/themes.xml
           printf "<layer-list xmlns:android='http://schemas.android.com/apk/res/android'><item android:drawable='@android:color/white'/><item><bitmap android:src='@drawable/splash_logo' android:gravity='center'/></item></layer-list>" > android/app/src/main/res/drawable/splash_bg.xml
           printf "<manifest xmlns:android='http://schemas.android.com/apk/res/android'><uses-permission android:name='android.permission.INTERNET'/><application android:label='Fine Leg' android:icon='@mipmap/ic_launcher' android:roundIcon='@mipmap/ic_launcher' android:theme='@style/Theme.App'><activity android:name='.MainActivity' android:exported='true'><intent-filter><action android:name='android.intent.action.MAIN'/><category android:name='android.intent.category.LAUNCHER'/></intent-filter></activity></application></manifest>" > android/app/src/main/AndroidManifest.xml

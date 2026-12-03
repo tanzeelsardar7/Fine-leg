@@ -16,19 +16,16 @@ jobs:
           java-version: '17'
           distribution: 'temurin'
 
-      - name: Set up Android SDK
-        uses: android-actions/setup-android@v3
-
       - name: Build Professional APK
         run: |
           mkdir -p android/app/src/main/assets/www
-          cp -r index.html android/app/src/main/assets/www/ 2>/dev/null || true
-          cp -r *.css android/app/src/main/assets/www/ 2>/dev/null || true
-          cp -r *.js android/app/src/main/assets/www/ 2>/dev/null || true
-          cp -r *.png *.jpg *.svg android/app/src/main/assets/www/ 2>/dev/null || true
+          # Copy your website files - handle Index.html capital I
+          cp Index.html android/app/src/main/assets/www/index.html 2>/dev/null || true
+          cp index.html android/app/src/main/assets/www/index.html 2>/dev/null || true
+          cp -r *.css *.js *.json *.png *.jpg *.jpeg *.svg *.ico *.woff *.ttf android/app/src/main/assets/www/ 2>/dev/null || true
+          ls -R android/app/src/main/assets/www
           
           mkdir -p android/app/src/main/java/com/fineleg/app
-          mkdir -p android/gradle/wrapper
 
           cat > android/settings.gradle <<'EOF'
           include ':app'
@@ -55,54 +52,4 @@ jobs:
                   versionName "1.0"
               }
               buildTypes { release { minifyEnabled false } }
-              compileOptions { sourceCompatibility JavaVersion.VERSION_17; targetCompatibility JavaVersion.VERSION_17 }
-          }
-          dependencies { implementation 'androidx.appcompat:appcompat:1.6.1' }
-          EOF
-
-          cat > android/app/src/main/AndroidManifest.xml <<'EOF'
-          <manifest xmlns:android="http://schemas.android.com/apk/res/android">
-              <uses-permission android:name="android.permission.INTERNET" />
-              <application android:allowBackup="true" android:label="Fine Leg" android:theme="@style/Theme.AppCompat.Light.NoActionBar">
-                  <activity android:name=".MainActivity" android:exported="true">
-                      <intent-filter>
-                          <action android:name="android.intent.action.MAIN" />
-                          <category android:name="android.intent.category.LAUNCHER" />
-                      </intent-filter>
-                  </activity>
-              </application>
-          </manifest>
-          EOF
-
-          cat > android/app/src/main/java/com/fineleg/app/MainActivity.java <<'EOF'
-          package com.fineleg.app;
-          import android.os.Bundle;
-          import android.webkit.WebSettings;
-          import android.webkit.WebView;
-          import android.webkit.WebViewClient;
-          import androidx.appcompat.app.AppCompatActivity;
-          public class MainActivity extends AppCompatActivity {
-              @Override protected void onCreate(Bundle savedInstanceState) {
-                  super.onCreate(savedInstanceState);
-                  WebView wv = new WebView(this);
-                  setContentView(wv);
-                  WebSettings s = wv.getSettings();
-                  s.setJavaScriptEnabled(true);
-                  s.setDomStorageEnabled(true);
-                  wv.setWebViewClient(new WebViewClient());
-                  wv.loadUrl("file:///android_asset/www/index.html");
-              }
-              @Override public void onBackPressed() { super.onBackPressed(); }
-          }
-          EOF
-
-          cd android
-          echo "distributionUrl=https\://services.gradle.org/distributions/gradle-8.2-bin.zip" > gradle/wrapper/gradle-wrapper.properties
-          chmod +x gradlew 2>/dev/null || gradle wrapper --gradle-version 8.2 || true
-          ./gradlew assembleDebug
-
-      - name: Upload APK
-        uses: actions/upload-artifact@v4
-        with:
-          name: Fine-Leg-APK
-          path: android/app/build/outputs/apk/debug/app-debug.apk
+              compileOptions { sourceCompatibility JavaVersion.VERSION_17; target

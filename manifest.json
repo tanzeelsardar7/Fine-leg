@@ -7,6 +7,23 @@
   "display": "standalone",
   "background_color": "#0f5132",
   "theme_color": "#0f5132",
+  "categories": ["sports", "entertainment"],
+  "screenshots": [
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "wide",
+      "label": "Fine Leg Cricket Scorer"
+    },
+    {
+      "src": "./icon-512.png",
+      "sizes": "512x512",
+      "type": "image/png",
+      "form_factor": "narrow",
+      "label": "Fine Leg Cricket Scorer"
+    }
+  ],
   "orientation": "portrait",
   "icons": [
     {

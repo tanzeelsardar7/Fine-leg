@@ -1,5 +1,5 @@
 
-name: Build APK
+name: Build Fine Leg APK
 
 on:
   push:
@@ -10,7 +10,7 @@ jobs:
     runs-on: ubuntu-latest
 
     steps:
-      - name: Checkout Repository
+      - name: Checkout
         uses: actions/checkout@v4
 
       - name: Setup Java
@@ -24,7 +24,8 @@ jobs:
         with:
           gradle-version: '8.2'
 
-      - name: Prepare Android Project
+      - name: Prepare Website
+        shell: bash
         run: |
           mkdir -p android/app/src/main/assets/www
           mkdir -p android/app/src/main/java/com/fineleg/app
@@ -34,17 +35,24 @@ jobs:
           elif [ -f index.html ]; then
             cp index.html android/app/src/main/assets/www/index.html
           else
-            echo "ERROR: index.html not found in repository root"
+            echo "ERROR: Website index.html not found!"
             exit 1
           fi
 
-          for file in *.css *.js *.json *.png *.jpg *.jpeg *.svg *.ico; do
+          for file in *.css *.js *.json *.png *.jpg *.jpeg *.svg *.ico *.webp; do
             if [ -f "$file" ]; then
               cp "$file" android/app/src/main/assets/www/
             fi
           done
 
-      - name: Create Gradle Configuration
+          for dir in css js images img assets fonts; do
+            if [ -d "$dir" ]; then
+              cp -r "$dir" android/app/src/main/assets/www/
+            fi
+          done
+
+      - name: Configure Android
+        shell: bash
         run: |
           cat > android/settings.gradle <<'EOF'
           pluginManagement {
@@ -72,6 +80,12 @@ jobs:
           }
           EOF
 
+          cat > android/gradle.properties <<'EOF'
+          android.useAndroidX=true
+          android.enableJetifier=true
+          org.gradle.jvmargs=-Xmx2048m -Dfile.encoding=UTF-8
+          EOF
+
           cat > android/app/build.gradle <<'EOF'
           plugins {
               id 'com.android.application'
@@ -94,25 +108,27 @@ jobs:
                   targetCompatibility JavaVersion.VERSION_17
               }
           }
-
-          dependencies {
-              implementation 'androidx.appcompat:appcompat:1.6.1'
-          }
           EOF
 
           cat > android/app/src/main/AndroidManifest.xml <<'EOF'
           <manifest xmlns:android="http://schemas.android.com/apk/res/android">
+
               <uses-permission android:name="android.permission.INTERNET"/>
+
               <application
                   android:label="Fine Leg"
-                  android:theme="@style/Theme.AppCompat.Light.NoActionBar">
+                  android:theme="@android:style/Theme.Material.Light.NoActionBar"
+                  android:usesCleartextTraffic="true">
+
                   <activity
                       android:name=".MainActivity"
                       android:exported="true">
+
                       <intent-filter>
                           <action android:name="android.intent.action.MAIN"/>
                           <category android:name="android.intent.category.LAUNCHER"/>
                       </intent-filter>
+
                   </activity>
               </application>
           </manifest>
@@ -121,12 +137,13 @@ jobs:
           cat > android/app/src/main/java/com/fineleg/app/MainActivity.java <<'EOF'
           package com.fineleg.app;
 
+          import android.app.Activity;
           import android.os.Bundle;
           import android.webkit.WebView;
           import android.webkit.WebViewClient;
-          import androidx.appcompat.app.AppCompatActivity;
 
-          public class MainActivity extends AppCompatActivity {
+          public class MainActivity extends Activity {
+
               @Override
               protected void onCreate(Bundle savedInstanceState) {
                   super.onCreate(savedInstanceState);
@@ -139,6 +156,18 @@ jobs:
                   webView.setWebViewClient(new WebViewClient());
 
                   webView.loadUrl("file:///android_asset/www/index.html");
+              }
+
+              @Override
+              public void onBackPressed() {
+                  WebView webView = (WebView) ((android.view.ViewGroup)
+                      findViewById(android.R.id.content)).getChildAt(0);
+
+                  if (webView != null && webView.canGoBack()) {
+                      webView.goBack();
+                  } else {
+                      super.onBackPressed();
+                  }
               }
           }
           EOF
@@ -153,3 +182,4 @@ jobs:
         with:
           name: Fine-Leg-APK
           path: android/app/build/outputs/apk/debug/app-debug.apk
+          if-no-files-found: error
